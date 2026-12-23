@@ -1,0 +1,21 @@
+{
+  "name": "ezzy-free-wallpaper-organizer",
+  "version": "1.0.0",
+  "description": "Ezzy Free Wallpaper Organizer - Local-first JSON wallpaper manager with Windows Current Wallpaper shuffle folder sync",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "wallpaper",
+    "organizer",
+    "windows",
+    "slideshow",
+    "local-first",
+    "json"
+  ],
+  "author": "Harshal Mevada - HMEC Infosoft",
+  "license": "MIT",
+  "type": "commonjs"
+}

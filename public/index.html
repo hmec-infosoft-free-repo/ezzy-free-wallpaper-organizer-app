@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ezzy Free Wallpaper Organizer</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <div id="dropOverlay" class="drop-overlay hidden">
+        <div class="drop-overlay-box">
+            <div class="drop-icon">🖼️</div>
+            <h2>Drop Wallpapers to Add</h2>
+            <p>Images will be saved into your organized wallpaper library</p>
+        </div>
+    </div>
+
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-logo">🖼️</span>
+            <div>
+                <h1>Ezzy Free Wallpaper Organizer</h1>
+                <span class="brand-sub">Local-First JSON Catalog &bull; Windows Shuffle Sync</span>
+            </div>
+        </div>
+
+        <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input
+                id="searchInput"
+                type="search"
+                placeholder="Search wallpapers by title, filename, tag, or folder..."
+                autocomplete="off"
+            />
+        </div>
+
+        <div class="topbar-actions">
+            <button id="btnAdd" class="btn btn-primary">+ Add Wallpapers</button>
+            <button id="btnRescan" class="btn btn-secondary" title="Rescan folders and update wallpapers.json">🔄 Rescan</button>
+            <button id="btnExportJson" class="btn btn-secondary" title="Download wallpapers.json">📥 Export JSON</button>
+            <button id="btnSettings" class="btn btn-secondary" title="Folder & Sync Settings">⚙️ Settings</button>
+        </div>
+    </header>
+
+    <section class="shuffle-banner">
+        <div class="shuffle-info">
+            <span class="badge-live">WINDOWS SHUFFLE FOLDER</span>
+            <code id="currentFolderPath" class="folder-path">Loading...</code>
+            <button id="btnCopyPath" class="btn btn-xs btn-ghost" title="Copy Windows path">📋 Copy Path</button>
+            <button id="btnOpenCurrent" class="btn btn-xs btn-ghost" title="Open Current Wallpaper folder in Explorer">📂 Open Folder</button>
+        </div>
+        <div class="shuffle-actions">
+            <button id="btnSyncFavorites" class="btn btn-sm btn-accent" title="Copy all favorite wallpapers into Current Wallpaper folder">❤️ Sync Favorites → Shuffle</button>
+            <button id="btnShufflePick" class="btn btn-sm btn-secondary" title="Pick 5 random wallpapers from current view into Shuffle folder">🎲 Shuffle Pick 5</button>
+            <button id="btnClearCurrent" class="btn btn-sm btn-danger-ghost" title="Remove all images from Current Wallpaper folder">🧹 Clear Shuffle</button>
+            <button id="btnWinGuide" class="btn btn-sm btn-ghost" title="How to enable Windows Slideshow">❓ Windows Setup</button>
+        </div>
+    </section>
+
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Views</h3>
+                <div class="nav-list" id="viewList">
+                    <button class="nav-item active" data-view="all">
+                        <span>🖼️ All Wallpapers</span>
+                        <span class="count" id="countAll">0</span>
+                    </button>
+                    <button class="nav-item" data-view="favorites">
+                        <span>❤️ Favorites</span>
+                        <span class="count" id="countFav">0</span>
+                    </button>
+                    <button class="nav-item" data-view="current">
+                        <span>🔀 Current Shuffle</span>
+                        <span class="count" id="countCurrent">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="section-head">
+                    <h3>Folders (Categories)</h3>
+                </div>
+                <div class="nav-list" id="categoryList"></div>
+                <form id="newCategoryForm" class="inline-form">
+                    <input id="newCategoryInput" type="text" placeholder="New folder name..." maxlength="40" />
+                    <button type="submit" class="btn btn-xs btn-primary">+</button>
+                </form>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Aspect Ratio</h3>
+                <div class="chip-group" id="aspectFilterGroup">
+                    <button class="chip active" data-aspect="all">All</button>
+                    <button class="chip" data-aspect="Landscape">Landscape</button>
+                    <button class="chip" data-aspect="Ultrawide">Ultrawide</button>
+                    <button class="chip" data-aspect="Portrait">Portrait</button>
+                    <button class="chip" data-aspect="Square">Square</button>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Tags</h3>
+                <div class="chip-group" id="tagFilterGroup">
+                    <span class="muted-text">No tags yet</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <span id="resultsSummary" class="results-summary">0 wallpapers</span>
+                    <button id="btnCopyFilteredToCurrent" class="btn btn-xs btn-secondary" title="Copy all currently filtered wallpapers to Current Shuffle folder">
+                        ➕ Copy Filtered → Shuffle
+                    </button>
+                    <button id="btnResetFilters" class="btn btn-xs btn-ghost hidden">Reset Filters</button>
+                </div>
+                <div class="toolbar-right">
+                    <label class="sort-label">
+                        Sort:
+                        <select id="sortSelect">
+                            <option value="newest">Newest First</option>
+                            <option value="name">Name (A-Z)</option>
+                            <option value="resolution">Highest Resolution</option>
+                            <option value="size">Largest File</option>
+                        </select>
+                    </label>
+                    <button id="btnDensity" class="btn btn-xs btn-secondary" title="Toggle grid density">⊞ Comfortable</button>
+                </div>
+            </div>
+
+            <div id="wallpaperGrid" class="wallpaper-grid"></div>
+
+            <div id="emptyState" class="empty-state hidden">
+                <div class="empty-icon">🌄</div>
+                <h2>No wallpapers found</h2>
+                <p>Drop image files anywhere on this window, click <strong>+ Add Wallpapers</strong>, or place images in your <code>wallpapers/</code> folders and click <strong>Rescan</strong>.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Lightbox / Detail Editor Modal -->
+    <div id="detailModal" class="modal hidden">
+        <div class="modal-backdrop" data-close="detailModal"></div>
+        <div class="modal-dialog modal-xl">
+            <button class="modal-close" data-close="detailModal">&times;</button>
+            <div class="detail-layout">
+                <div class="detail-preview">
+                    <button id="btnPrevWp" class="nav-arrow nav-prev" title="Previous (←)">‹</button>
+                    <img id="detailImg" src="" alt="Wallpaper preview" />
+                    <button id="btnNextWp" class="nav-arrow nav-next" title="Next (→)">›</button>
+                </div>
+                <div class="detail-panel">
+                    <div class="detail-badges">
+                        <span id="detailResolution" class="badge">1920x1080</span>
+                        <span id="detailAspect" class="badge">Landscape</span>
+                        <span id="detailSize" class="badge">0 MB</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="detailTitle">Title</label>
+                        <input id="detailTitle" type="text" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="detailCategory">Folder (Category)</label>
+                        <select id="detailCategory"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="detailTags">Tags (comma separated)</label>
+                        <input id="detailTags" type="text" placeholder="e.g. dark, mountain, 4k, minimal" />
+                    </div>
+
+                    <div class="toggle-row">
+                        <label class="toggle-card">
+                            <input id="detailFavorite" type="checkbox" />
+                            <span>❤️ Favorite</span>
+                        </label>
+                        <label class="toggle-card">
+                            <input id="detailInCurrent" type="checkbox" />
+                            <span>🔀 In Current Shuffle</span>
+                        </label>
+                    </div>
+
+                    <div class="detail-meta">
+                        <div><strong>File:</strong> <span id="detailRelPath"></span></div>
+                    </div>
+
+                    <div class="detail-actions">
+                        <button id="btnSaveDetail" class="btn btn-primary">💾 Save Changes</button>
+                        <button id="btnSetDesktop" class="btn btn-accent">🖥️ Set as Desktop Now</button>
+                        <button id="btnDeleteWp" class="btn btn-danger-ghost">🗑️ Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="modal hidden">
+        <div class="modal-backdrop" data-close="uploadModal"></div>
+        <div class="modal-dialog modal-md">
+            <button class="modal-close" data-close="uploadModal">&times;</button>
+            <h2>Add Wallpapers</h2>
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label for="uploadFiles">Select Images (JPG, PNG, WebP, GIF, BMP)</label>
+                    <input id="uploadFiles" type="file" accept="image/*" multiple required />
+                </div>
+                <div class="form-group">
+                    <label for="uploadCategory">Target Folder (Category)</label>
+                    <select id="uploadCategory"></select>
+                </div>
+                <div class="form-group">
+                    <label for="uploadTags">Tags (optional, comma separated)</label>
+                    <input id="uploadTags" type="text" placeholder="nature, 4k, neon" />
+                </div>
+                <div class="toggle-row">
+                    <label class="toggle-card">
+                        <input id="uploadFavorite" type="checkbox" />
+                        <span>❤️ Mark Favorite</span>
+                    </label>
+                    <label class="toggle-card">
+                        <input id="uploadInCurrent" type="checkbox" />
+                        <span>🔀 Copy to Current Shuffle</span>
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close="uploadModal">Cancel</button>
+                    <button type="submit" id="btnSubmitUpload" class="btn btn-primary">Upload &amp; Organize</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-backdrop" data-close="settingsModal"></div>
+        <div class="modal-dialog modal-md">
+            <button class="modal-close" data-close="settingsModal">&times;</button>
+            <h2>Folder &amp; Sync Settings</h2>
+            <form id="settingsForm">
+                <div class="form-group">
+                    <label for="setLibraryFolder">Organized Wallpapers Folder</label>
+                    <input id="setLibraryFolder" type="text" required />
+                    <small>Subfolders inside this path act as categories.</small>
+                </div>
+                <div class="form-group">
+                    <label for="setCurrentFolder">Current Wallpaper Shuffle Folder (for Windows)</label>
+                    <input id="setCurrentFolder" type="text" required />
+                    <small>Point Windows Slideshow to this folder to shuffle selected/favorite wallpapers.</small>
+                </div>
+                <div class="form-group">
+                    <label for="setFavoritesFolder">Dedicated Favorites Folder</label>
+                    <input id="setFavoritesFolder" type="text" required />
+                    <small>Optional mirror folder containing only favorite wallpapers.</small>
+                </div>
+                <div class="checkbox-stack">
+                    <label class="checkbox-line">
+                        <input id="setAutoSyncCurrent" type="checkbox" />
+                        <span>Automatically copy favorited wallpapers into <strong>Current Shuffle</strong> folder</span>
+                    </label>
+                    <label class="checkbox-line">
+                        <input id="setAutoSyncFavFolder" type="checkbox" />
+                        <span>Mirror favorited wallpapers into <strong>Favorites</strong> folder</span>
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close="settingsModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Settings &amp; Rescan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Windows Setup Guide Modal -->
+    <div id="guideModal" class="modal hidden">
+        <div class="modal-backdrop" data-close="guideModal"></div>
+        <div class="modal-dialog modal-md">
+            <button class="modal-close" data-close="guideModal">&times;</button>
+            <h2>🪟 Windows Slideshow Setup</h2>
+            <ol class="guide-steps">
+                <li>Click <strong>📋 Copy Path</strong> in the top banner to copy your <code>Current Wallpaper</code> folder path.</li>
+                <li>Open <strong>Windows Settings → Personalization → Background</strong>.</li>
+                <li>Change <em>Personalize your background</em> to <strong>Slideshow</strong>.</li>
+                <li>Click <strong>Browse</strong> under <em>Choose a picture album for your slideshow</em> and paste the copied folder path.</li>
+                <li>Turn <strong>Shuffle</strong> <strong>On</strong> and pick your interval (e.g. 10 minutes or 1 hour).</li>
+            </ol>
+            <p class="muted-text">Now whenever you ❤️ Favorite or 🔀 Add a wallpaper to Current Shuffle here, Windows automatically shuffles from that exact folder!</p>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close="guideModal">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

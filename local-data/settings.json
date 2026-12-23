@@ -1,0 +1,10 @@
+{
+  "appName": "Ezzy Free Wallpaper Organizer",
+  "version": "1.0.0",
+  "port": 7905,
+  "libraryFolder": "D:\\hmec-infosoft\\my web dev8\\ezzy-free-wallpaper-organizer\\wallpapers",
+  "currentWallpaperFolder": "D:\\hmec-infosoft\\my web dev8\\ezzy-free-wallpaper-organizer\\current-wallpaper",
+  "favoritesFolder": "D:\\hmec-infosoft\\my web dev8\\ezzy-free-wallpaper-organizer\\favorites",
+  "autoSyncFavoritesToCurrent": true,
+  "autoSyncFavoritesFolder": true
+}
