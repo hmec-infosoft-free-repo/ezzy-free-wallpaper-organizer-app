@@ -1,11 +1,14 @@
 (function () {
-    const DEFAULT_VERSION = '0.0.2';
+    const DEFAULT_VERSION = '0.0.3';
 
     function renderCommonFooter(version) {
         const footer = document.getElementById('appFooter');
         if (!footer) return;
-        const v = version || DEFAULT_VERSION;
-        footer.innerHTML = `<span class="footer-line">Ezzy Free Wallpaper Organizer &bull; v${v} &bull; Local-First JSON Wallpaper Manager</span>`;
+        const v = String(version || DEFAULT_VERSION).trim() || DEFAULT_VERSION;
+        const span = document.createElement('span');
+        span.className = 'footer-line';
+        span.textContent = `Ezzy Free Wallpaper Organizer • v${v} • Local-First JSON Wallpaper Manager`;
+        footer.replaceChildren(span);
     }
 
     window.renderCommonFooter = renderCommonFooter;

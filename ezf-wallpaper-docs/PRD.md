@@ -1,7 +1,7 @@
 # Product Requirements Document (PRD)
 
 **Product Name:** Ezzy Free Wallpaper Organizer  
-**Version:** 0.0.2  
+**Version:** 0.0.3  
 **Author:** Harshal Mevada - HMEC Infosoft  
 
 ---

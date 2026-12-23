@@ -45,7 +45,7 @@ Top-level structure:
 ```json
 {
   "appName": "Ezzy Free Wallpaper Organizer",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "port": 7905,
   "libraryFolder": "D:\\hmec-infosoft\\my web dev8\\ezzy-free-wallpaper-organizer\\wallpapers",
   "currentWallpaperFolder": "D:\\hmec-infosoft\\my web dev8\\ezzy-free-wallpaper-organizer\\current-wallpaper",
@@ -58,7 +58,7 @@ Top-level structure:
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `appName` | `string` | `"Ezzy Free Wallpaper Organizer"` | Application display name. |
-| `version` | `string` | `"0.0.2"` | Application version. |
+| `version` | `string` | `"0.0.3"` | Application version. |
 | `port` | `number` | `7905` | HTTP server port (`process.env.PORT \|\| 7905`). |
 | `libraryFolder` | `string` | `<root>/wallpapers` | Root directory for categorized wallpaper files. |
 | `currentWallpaperFolder` | `string` | `<root>/current-wallpaper` | Target directory for Windows Slideshow shuffle. |

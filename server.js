@@ -5,13 +5,25 @@ const crypto = require('crypto');
 const { execFile } = require('child_process');
 const { getImageDimensions, classifyAspectRatio } = require('./lib/imageDimensions');
 
-const PORT = Number(process.env.PORT) || 7905;
 const ROOT_DIR = __dirname;
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
-const DATA_DIR = path.join(ROOT_DIR, 'lib', 'json');
+const PUBLIC_CONFIG_JSON = path.join(PUBLIC_DIR, 'common', 'config.json');
+const DATA_DIR = path.join(ROOT_DIR, 'wallpapers', 'local-data');
 const WALLPAPERS_JSON = path.join(DATA_DIR, 'wallpapers.json');
 const SETTINGS_JSON = path.join(DATA_DIR, 'settings.json');
 const FOLDERS_JSON = path.join(DATA_DIR, 'folders.json');
+
+function loadPublicConfig() {
+    try {
+        if (fs.existsSync(PUBLIC_CONFIG_JSON)) {
+            return JSON.parse(fs.readFileSync(PUBLIC_CONFIG_JSON, 'utf8'));
+        }
+    } catch (_) {}
+    return {};
+}
+
+const PUBLIC_CONFIG = loadPublicConfig();
+const PORT = Number(process.env.PORT) || Number(PUBLIC_CONFIG.port) || 7905;
 
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif']);
 
@@ -31,8 +43,8 @@ const MIME_TYPES = {
 };
 
 const DEFAULT_SETTINGS = {
-    appName: 'Ezzy Free Wallpaper Organizer',
-    version: '0.0.2',
+    appName: PUBLIC_CONFIG.appName || 'Ezzy Free Wallpaper Organizer',
+    version: PUBLIC_CONFIG.version || '0.0.3',
     port: PORT,
     libraryFolder: path.join(ROOT_DIR, 'wallpapers'),
     currentWallpaperFolder: path.join(ROOT_DIR, 'wallpapers', 'current-wallpaper'),
@@ -58,7 +70,7 @@ function loadSettings() {
     } catch (_) {
         saved = {};
     }
-    const merged = { ...DEFAULT_SETTINGS, ...saved };
+    const merged = { ...DEFAULT_SETTINGS, ...saved, version: DEFAULT_SETTINGS.version };
     ensureDir(merged.libraryFolder);
     ensureDir(merged.currentWallpaperFolder);
     ensureDir(merged.favoritesFolder);
@@ -130,6 +142,7 @@ function isImageFile(fileName) {
 
 function getExcludedLibraryDirs(settings) {
     const excluded = new Set();
+    excluded.add(path.resolve(DATA_DIR).toLowerCase());
     if (settings && settings.currentWallpaperFolder) {
         excluded.add(path.resolve(settings.currentWallpaperFolder).toLowerCase());
     }

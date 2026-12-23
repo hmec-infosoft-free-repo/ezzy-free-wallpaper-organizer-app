@@ -13,14 +13,18 @@ Use this skill whenever adding new wallpaper images, creating category/subcatego
 
 | Purpose | Path | Notes |
 | :--- | :--- | :--- |
-| **Library Root** | `wallpapers/` | Source of truth. Subfolders act as categories & subcategories. |
+| **Public Site Config** | `public/common/config.json` | Publicly safe site metadata (`appName`, `version`, `port`, `localUrl`). Committed to Git. |
+| **Common Footer** | `public/common/footer.js` | Shared single-line footer displaying the app name and site version. |
+| **Library Root** | `wallpapers/` | Source of truth (git-ignored). Subfolders act as categories & subcategories. |
 | **Shuffle Folder** | `wallpapers/current-wallpaper/` | Flat synced subset used by Windows Desktop Slideshow. Excluded from library scans. |
 | **Favorites Mirror** | `wallpapers/favorite-wallpaper/` | Flat mirror of favorited wallpapers. Excluded from library scans. |
-| **Wallpaper Catalog** | `lib/json/wallpapers.json` | Full metadata index (UUID, title, tags, resolution, aspect ratio, sync flags). |
-| **Folder Tree & Rules** | `lib/json/folders.json` | Hierarchical folder tree (`fileCount`, `files`, `subfolders`) + `organizingRules`. |
-| **App Settings** | `lib/json/settings.json` | Folder paths and `autoSyncFavoritesToCurrent` / `autoSyncFavoritesFolder` flags. |
+| **Wallpaper Catalog** | `wallpapers/local-data/wallpapers.json` | Full metadata index (UUID, title, tags, resolution, aspect ratio, sync flags). Git-ignored. |
+| **Folder Tree & Rules** | `wallpapers/local-data/folders.json` | Hierarchical folder tree (`fileCount`, `files`, `subfolders`) + `organizingRules`. Git-ignored. |
+| **App Settings** | `wallpapers/local-data/settings.json` | Confidential local folder paths and `autoSyncFavoritesToCurrent` / `autoSyncFavoritesFolder` flags. Git-ignored. |
 
-> **Important:** Never place original wallpapers directly inside `wallpapers/current-wallpaper/` or `wallpapers/favorite-wallpaper/`. Those folders are managed automatically by `server.js` as synced mirrors.
+> **Important:**
+> - Never place original wallpapers directly inside `wallpapers/current-wallpaper/`, `wallpapers/favorite-wallpaper/`, or `wallpapers/local-data/`.
+> - Do not create root-level `favorites/`, `current-wallpaper/`, or `local-data/` folders—all image and confidential local-path data stays inside `wallpapers/`.
 
 ---
 

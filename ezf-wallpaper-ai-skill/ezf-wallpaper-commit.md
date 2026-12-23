@@ -24,24 +24,25 @@ This document outlines the standard operating procedure for Git commits, branch 
 ### Site Update Checklist (Update Together as One Change)
 When the user asks for a version bump, update all of the following together:
 - `package.json` (`"version"`)
-- `server.js` (`DEFAULT_SETTINGS.version`)
-- `lib/json/settings.json` (`"version"`)
+- `public/common/config.json` (`"version"`)
 - `public/common/footer.js` (`DEFAULT_VERSION`)
+- `server.js` (`DEFAULT_SETTINGS.version` fallback)
 - `public/index.html` (if a version label/meta tag is present)
 - `ezf-wallpaper-docs/README.md`, `ezf-wallpaper-docs/PRD.md`, `ezf-wallpaper-docs/DATA_MODEL.md` (keep docs in sync)
+
+*(Note: `wallpapers/local-data/settings.json` is local-only and git-ignored; `server.js` reads the live `version` and `port` from `public/common/config.json`.)*
 
 ---
 
 ## 2. What to Commit & What to Exclude
 
 ### Commit (Tracked Files)
-- Application code: `server.js`, `lib/imageDimensions.js`, `public/` (`index.html`, `app.js`, `style.css`, `common/footer.js`)
-- Local JSON config & catalog: `lib/json/settings.json`, `lib/json/folders.json`, `lib/json/wallpapers.json`
+- Application code: `server.js`, `lib/imageDimensions.js`, `public/` (`index.html`, `app.js`, `style.css`, `common/footer.js`, `common/config.json`)
 - Documentation & AI skills: `README.md`, `ezf-wallpaper-docs/`, `ezf-wallpaper-ai-skill/`, `lib/adding-wallpaper-skill.md`
 - Project tooling: `package.json`, `start-wallpaper-organizer.bat`, `.vscode/launch.json`, `.gitignore`
 
 ### Do NOT Commit (Ignored Files)
-- `wallpapers/` (including `wallpapers/current-wallpaper/` and `wallpapers/favorite-wallpaper/`) — excluded via `.gitignore` so large image binaries stay local.
+- `wallpapers/` (including `wallpapers/local-data/` with `settings.json`, `wallpapers.json`, `folders.json`, `wallpapers/current-wallpaper/`, and `wallpapers/favorite-wallpaper/`) — excluded via `.gitignore` so large image binaries and local file paths/confidential settings stay local.
 - `node_modules/`, `.DS_Store`, `Thumbs.db`, `npm-debug.log*`.
 
 ---
