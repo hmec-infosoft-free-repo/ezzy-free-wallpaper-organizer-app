@@ -45,7 +45,7 @@ Top-level structure:
 ```json
 {
   "appName": "Ezzy Free Wallpaper Organizer",
-  "version": "1.0.0",
+  "version": "0.0.2",
   "port": 7905,
   "libraryFolder": "D:\\hmec-infosoft\\my web dev8\\ezzy-free-wallpaper-organizer\\wallpapers",
   "currentWallpaperFolder": "D:\\hmec-infosoft\\my web dev8\\ezzy-free-wallpaper-organizer\\current-wallpaper",
@@ -58,7 +58,7 @@ Top-level structure:
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `appName` | `string` | `"Ezzy Free Wallpaper Organizer"` | Application display name. |
-| `version` | `string` | `"1.0.0"` | Application version. |
+| `version` | `string` | `"0.0.2"` | Application version. |
 | `port` | `number` | `7905` | HTTP server port (`process.env.PORT \|\| 7905`). |
 | `libraryFolder` | `string` | `<root>/wallpapers` | Root directory for categorized wallpaper files. |
 | `currentWallpaperFolder` | `string` | `<root>/current-wallpaper` | Target directory for Windows Slideshow shuffle. |
@@ -82,11 +82,20 @@ Defined in `lib/imageDimensions.js` (`classifyAspectRatio(width, height)`):
 
 ---
 
-## 4. Synced Filename Convention
+## 4. Folder Organization Tree (`local-data/folders.json`)
+
+Maintained automatically by `saveFoldersJson()` during startup, `/api/scan`, and `/api/categories` (preserving custom `organizingRules`):
+
+- `folders`: Recursive tree of category folders (`name`, `path`, `fileCount`, `files`, `subfolders`), supporting nested categories such as `Comics/DC`, `Comics/Marvel`, `Cars/Lamborghini`, `Cars/Ferrari`, `Cars/Mercedes`, `Nature/Mountains`, `Nature/Seas`.
+- `organizingRules`: Keyword-to-folder mapping rules (`keywords` → `targetCategory`) for organizing incoming image files.
+
+---
+
+## 5. Synced Filename Convention
 
 When copying a wallpaper from `libraryFolder` to `currentWallpaperFolder` or `favoritesFolder`, `getSyncedFilename(wp)` generates:
 
 - If `category === "Uncategorized"`: `<filename>` (e.g. `wall.png`)
-- Otherwise: `<sanitizedCategory>_<filename>` (e.g. `Minimal_slate-dusk.png`)
+- Otherwise: `<sanitizedCategory>_<filename>` with `/` replaced by `_` (e.g. `Minimal_slate-dusk.png` or `Comics_DC_batman.png`)
 
-This guarantees two different categories can contain files with the same base name without overwriting each other in the flat shuffle folder.
+This guarantees different categories and subcategories can contain files with the same base name without overwriting each other in the flat shuffle folder.

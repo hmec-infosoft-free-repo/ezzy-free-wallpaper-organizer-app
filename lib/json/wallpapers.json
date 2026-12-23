@@ -1,0 +1,72 @@
+{
+  "updatedAt": "2026-12-23T06:17:16.375Z",
+  "total": 3,
+  "wallpapers": [
+    {
+      "id": "1d8c7ad3-dab6-44a8-a9f1-4e71a339423b",
+      "filename": "slate-dusk.png",
+      "title": "slate dusk",
+      "relativePath": "Minimal/slate-dusk.png",
+      "category": "Minimal",
+      "tags": [
+        "gradient",
+        "sample"
+      ],
+      "favorite": true,
+      "inCurrent": true,
+      "width": 640,
+      "height": 360,
+      "resolution": "640x360",
+      "aspectRatio": "Landscape",
+      "fileSize": 9762,
+      "ext": ".png",
+      "addedAt": "2026-12-23T06:02:25.256Z",
+      "updatedAt": "2026-12-23T06:17:16.375Z",
+      "inFavoritesFolder": true
+    },
+    {
+      "id": "bf7427af-ad9c-4560-94b6-8415d3ba88de",
+      "filename": "indigo-nebula.png",
+      "title": "indigo nebula",
+      "relativePath": "Abstract/indigo-nebula.png",
+      "category": "Abstract",
+      "tags": [
+        "abstract",
+        "indigo",
+        "nebula"
+      ],
+      "favorite": false,
+      "inCurrent": false,
+      "width": 640,
+      "height": 360,
+      "resolution": "640x360",
+      "aspectRatio": "Landscape",
+      "fileSize": 8591,
+      "ext": ".png",
+      "addedAt": "2026-12-23T06:02:25.249Z",
+      "updatedAt": "2026-12-23T06:17:16.375Z"
+    },
+    {
+      "id": "6fb06b6b-d243-4533-a575-0967f1e87273",
+      "filename": "emerald-horizon.png",
+      "title": "emerald horizon",
+      "relativePath": "Nature/emerald-horizon.png",
+      "category": "Nature",
+      "tags": [
+        "nature",
+        "emerald",
+        "horizon"
+      ],
+      "favorite": false,
+      "inCurrent": false,
+      "width": 640,
+      "height": 360,
+      "resolution": "640x360",
+      "aspectRatio": "Landscape",
+      "fileSize": 8741,
+      "ext": ".png",
+      "addedAt": "2026-12-23T06:02:25.243Z",
+      "updatedAt": "2026-12-23T06:17:16.375Z"
+    }
+  ]
+}

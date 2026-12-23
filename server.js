@@ -8,9 +8,10 @@ const { getImageDimensions, classifyAspectRatio } = require('./lib/imageDimensio
 const PORT = Number(process.env.PORT) || 7905;
 const ROOT_DIR = __dirname;
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
-const DATA_DIR = path.join(ROOT_DIR, 'local-data');
+const DATA_DIR = path.join(ROOT_DIR, 'lib', 'json');
 const WALLPAPERS_JSON = path.join(DATA_DIR, 'wallpapers.json');
 const SETTINGS_JSON = path.join(DATA_DIR, 'settings.json');
+const FOLDERS_JSON = path.join(DATA_DIR, 'folders.json');
 
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.bmp', '.gif']);
 
@@ -31,11 +32,11 @@ const MIME_TYPES = {
 
 const DEFAULT_SETTINGS = {
     appName: 'Ezzy Free Wallpaper Organizer',
-    version: '1.0.0',
+    version: '0.0.2',
     port: PORT,
     libraryFolder: path.join(ROOT_DIR, 'wallpapers'),
-    currentWallpaperFolder: path.join(ROOT_DIR, 'current-wallpaper'),
-    favoritesFolder: path.join(ROOT_DIR, 'favorites'),
+    currentWallpaperFolder: path.join(ROOT_DIR, 'wallpapers', 'current-wallpaper'),
+    favoritesFolder: path.join(ROOT_DIR, 'wallpapers', 'favorite-wallpaper'),
     autoSyncFavoritesToCurrent: true,
     autoSyncFavoritesFolder: true
 };
@@ -106,8 +107,19 @@ function sanitizeSegment(name) {
         .trim() || 'Uncategorized';
 }
 
+function sanitizeCategoryPath(catPath) {
+    const raw = String(catPath || '').trim();
+    if (!raw || raw === 'Uncategorized') return 'Uncategorized';
+    const parts = raw
+        .split(/[\\/]+/)
+        .map(p => p.trim())
+        .filter(p => p && p !== '.' && p !== '..')
+        .map(sanitizeSegment);
+    return parts.length > 0 ? parts.join('/') : 'Uncategorized';
+}
+
 function getSyncedFilename(wp) {
-    const cat = sanitizeSegment(wp.category || 'Uncategorized');
+    const cat = sanitizeCategoryPath(wp.category || 'Uncategorized').replace(/\//g, '_');
     const base = path.basename(wp.filename);
     return cat === 'Uncategorized' ? base : `${cat}_${base}`;
 }
@@ -116,28 +128,57 @@ function isImageFile(fileName) {
     return IMAGE_EXTENSIONS.has(path.extname(fileName).toLowerCase());
 }
 
-function walkLibrary(dir, libraryRoot, results = []) {
+function getExcludedLibraryDirs(settings) {
+    const excluded = new Set();
+    if (settings && settings.currentWallpaperFolder) {
+        excluded.add(path.resolve(settings.currentWallpaperFolder).toLowerCase());
+    }
+    if (settings && settings.favoritesFolder) {
+        excluded.add(path.resolve(settings.favoritesFolder).toLowerCase());
+    }
+    return excluded;
+}
+
+function walkLibrary(dir, libraryRoot, results = [], excludedDirs = new Set()) {
     if (!fs.existsSync(dir)) return results;
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
         if (entry.name.startsWith('.')) continue;
         const fullPath = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-            walkLibrary(fullPath, libraryRoot, results);
+            if (excludedDirs.has(path.resolve(fullPath).toLowerCase())) continue;
+            walkLibrary(fullPath, libraryRoot, results, excludedDirs);
         } else if (entry.isFile() && isImageFile(entry.name)) {
             const rel = path.relative(libraryRoot, fullPath).replace(/\\/g, '/');
             const parts = rel.split('/');
-            const category = parts.length > 1 ? parts[0] : 'Uncategorized';
+            const category = parts.length > 1 ? parts.slice(0, -1).join('/') : 'Uncategorized';
             results.push({ fullPath, relativePath: rel, filename: entry.name, category });
         }
     }
     return results;
 }
 
+function buildDefaultTags(category, filename) {
+    const tags = new Set();
+    if (category && category !== 'Uncategorized') {
+        category.split('/').forEach(seg => {
+            const clean = seg.trim().toLowerCase();
+            if (clean) tags.add(clean);
+        });
+    }
+    const base = path.basename(filename, path.extname(filename));
+    base.split(/[-_\s]+/).forEach(word => {
+        const clean = word.trim().toLowerCase();
+        if (clean.length >= 2) tags.add(clean);
+    });
+    return Array.from(tags);
+}
+
 function scanAndSyncCatalog(settings) {
     const existing = loadWallpapersJson();
     const byRelPath = new Map(existing.map(w => [w.relativePath, w]));
-    const diskFiles = walkLibrary(settings.libraryFolder, settings.libraryFolder);
+    const excludedDirs = getExcludedLibraryDirs(settings);
+    const diskFiles = walkLibrary(settings.libraryFolder, settings.libraryFolder, [], excludedDirs);
 
     const currentFilesSet = new Set(
         fs.existsSync(settings.currentWallpaperFolder)
@@ -170,7 +211,7 @@ function scanAndSyncCatalog(settings) {
             title,
             relativePath: file.relativePath,
             category: file.category,
-            tags: prev && Array.isArray(prev.tags) ? prev.tags : [],
+            tags: prev && Array.isArray(prev.tags) ? prev.tags : buildDefaultTags(file.category, file.filename),
             favorite: prev ? Boolean(prev.favorite) : false,
             inCurrent: false,
             width: width || null,
@@ -193,18 +234,72 @@ function scanAndSyncCatalog(settings) {
 
     updated.sort((a, b) => new Date(b.addedAt) - new Date(a.addedAt));
     saveWallpapersJson(updated);
+    saveFoldersJson(settings);
     return updated;
+}
+
+function buildFolderTree(dir, libraryRoot, excludedDirs = new Set()) {
+    if (!fs.existsSync(dir)) return [];
+    const entries = fs.readdirSync(dir, { withFileTypes: true })
+        .filter(e => e.isDirectory() && !e.name.startsWith('.'))
+        .filter(e => !excludedDirs.has(path.resolve(path.join(dir, e.name)).toLowerCase()))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+    return entries.map(entry => {
+        const fullPath = path.join(dir, entry.name);
+        const relPath = path.relative(libraryRoot, fullPath).replace(/\\/g, '/');
+        const files = fs.readdirSync(fullPath, { withFileTypes: true })
+            .filter(f => f.isFile() && isImageFile(f.name))
+            .map(f => f.name)
+            .sort((a, b) => a.localeCompare(b));
+        return {
+            name: entry.name,
+            path: relPath,
+            fileCount: files.length,
+            files,
+            subfolders: buildFolderTree(fullPath, libraryRoot, excludedDirs)
+        };
+    });
+}
+
+function saveFoldersJson(settings) {
+    ensureDir(DATA_DIR);
+    let existing = {};
+    if (fs.existsSync(FOLDERS_JSON)) {
+        try {
+            existing = JSON.parse(fs.readFileSync(FOLDERS_JSON, 'utf8'));
+        } catch (_) {
+            existing = {};
+        }
+    }
+    const excludedDirs = getExcludedLibraryDirs(settings);
+    const payload = {
+        updatedAt: new Date().toISOString(),
+        libraryRoot: path.basename(settings.libraryFolder),
+        supportedExtensions: Array.from(IMAGE_EXTENSIONS),
+        syncedFilenameRule: '<Category>_<filename> (slashes replaced with _)',
+        organizingRules: Array.isArray(existing.organizingRules) ? existing.organizingRules : [],
+        folders: buildFolderTree(settings.libraryFolder, settings.libraryFolder, excludedDirs)
+    };
+    fs.writeFileSync(FOLDERS_JSON, JSON.stringify(payload, null, 2));
+}
+
+function collectCategoryDirs(dir, libraryRoot, set, excludedDirs = new Set()) {
+    if (!fs.existsSync(dir)) return;
+    fs.readdirSync(dir, { withFileTypes: true }).forEach(d => {
+        if (d.isDirectory() && !d.name.startsWith('.')) {
+            const full = path.join(dir, d.name);
+            if (excludedDirs.has(path.resolve(full).toLowerCase())) return;
+            const rel = path.relative(libraryRoot, full).replace(/\\/g, '/');
+            set.add(rel);
+            collectCategoryDirs(full, libraryRoot, set, excludedDirs);
+        }
+    });
 }
 
 function getCategories(settings, wallpapers) {
     const set = new Set(['Uncategorized']);
-    if (fs.existsSync(settings.libraryFolder)) {
-        fs.readdirSync(settings.libraryFolder, { withFileTypes: true }).forEach(d => {
-            if (d.isDirectory() && !d.name.startsWith('.')) {
-                set.add(d.name);
-            }
-        });
-    }
+    collectCategoryDirs(settings.libraryFolder, settings.libraryFolder, set, getExcludedLibraryDirs(settings));
     wallpapers.forEach(w => {
         if (w.category) set.add(w.category);
     });
@@ -414,11 +509,12 @@ const server = http.createServer(async (req, res) => {
 
             // Handle category move on disk
             if (typeof body.category === 'string' && body.category.trim() && body.category.trim() !== wp.category) {
-                const newCategory = sanitizeSegment(body.category);
+                const newCategory = sanitizeCategoryPath(body.category);
                 const oldPath = safeResolveInside(settings.libraryFolder, wp.relativePath);
                 const targetDir = newCategory === 'Uncategorized'
                     ? settings.libraryFolder
-                    : path.join(settings.libraryFolder, newCategory);
+                    : safeResolveInside(settings.libraryFolder, newCategory);
+                if (!targetDir) return sendJson(res, 403, { error: 'Invalid category path' });
                 ensureDir(targetDir);
 
                 let targetFilename = wp.filename;
@@ -593,10 +689,11 @@ const server = http.createServer(async (req, res) => {
                 return sendJson(res, 400, { error: 'Invalid base64 image dataUrl' });
             }
 
-            const category = sanitizeSegment(body.category || 'Uncategorized');
+            const category = sanitizeCategoryPath(body.category || 'Uncategorized');
             const targetDir = category === 'Uncategorized'
                 ? settings.libraryFolder
-                : path.join(settings.libraryFolder, category);
+                : safeResolveInside(settings.libraryFolder, category);
+            if (!targetDir) return sendJson(res, 400, { error: 'Invalid category path' });
             ensureDir(targetDir);
 
             let safeFilename = sanitizeSegment(path.basename(body.filename, ext)) + ext;
@@ -680,12 +777,15 @@ const server = http.createServer(async (req, res) => {
         // API: Create category folder
         if (req.method === 'POST' && pathname === '/api/categories') {
             const body = await readJsonBody(req);
-            const name = sanitizeSegment(body.name);
+            const name = sanitizeCategoryPath(body.name);
             if (!name || name === 'Uncategorized') {
                 return sendJson(res, 400, { error: 'Invalid category name' });
             }
             const settings = loadSettings();
-            ensureDir(path.join(settings.libraryFolder, name));
+            const targetDir = safeResolveInside(settings.libraryFolder, name);
+            if (!targetDir) return sendJson(res, 403, { error: 'Invalid category path' });
+            ensureDir(targetDir);
+            saveFoldersJson(settings);
             const wallpapers = loadWallpapersJson();
             return sendJson(res, 201, {
                 category: name,

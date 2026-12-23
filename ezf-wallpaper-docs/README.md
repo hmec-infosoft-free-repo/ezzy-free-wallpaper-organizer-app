@@ -1,6 +1,6 @@
 # Ezzy Free Wallpaper Organizer — Documentation
 
-Welcome to the documentation for **Ezzy Free Wallpaper Organizer** (`v1.0.0`), a zero-dependency, local-first Node.js + Vanilla JS web application for organizing desktop wallpapers and syncing curated sets to a Windows Desktop Slideshow folder.
+Welcome to the documentation for **Ezzy Free Wallpaper Organizer** (`v0.0.2`), a zero-dependency, local-first Node.js + Vanilla JS web application for organizing desktop wallpapers and syncing curated sets to a Windows Desktop Slideshow folder.
 
 ## Document Index
 

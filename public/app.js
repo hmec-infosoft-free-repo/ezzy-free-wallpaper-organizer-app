@@ -94,6 +94,9 @@ function renderAll() {
 
 function renderHeaderAndStats() {
     $('currentFolderPath').textContent = state.settings.currentWallpaperFolder || '';
+    if (window.renderCommonFooter) {
+        window.renderCommonFooter(state.settings.version);
+    }
     $('countAll').textContent = state.wallpapers.length;
     $('countFav').textContent = state.wallpapers.filter(w => w.favorite).length;
     $('countCurrent').textContent = state.wallpapers.filter(w => w.inCurrent).length;

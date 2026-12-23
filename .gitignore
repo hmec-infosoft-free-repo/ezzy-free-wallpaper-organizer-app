@@ -1,0 +1,11 @@
+# Wallpaper library, shuffle, and favorite folders
+wallpapers/
+current-wallpaper/
+favorites/
+favorite-wallpaper/
+
+# OS & Node artifacts
+.DS_Store
+Thumbs.db
+node_modules/
+npm-debug.log*
